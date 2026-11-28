@@ -22,6 +22,7 @@ class ScanProfile(UUIDPk, Timestamps, Base):
     slug: Mapped[str] = mapped_column(String(60), nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
+    base_level: Mapped[str] = mapped_column(String(20), default="standard")
     categories: Mapped[list[str]] = mapped_column(JSON, default=list)
     intrusive: Mapped[bool] = mapped_column(Boolean, default=False)
     builtin: Mapped[bool] = mapped_column(Boolean, default=False)
