@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -48,6 +48,7 @@ class Target(UUIDPk, Timestamps, Base):
     spec_title: Mapped[str | None] = mapped_column(String(300))
     spec_version: Mapped[str | None] = mapped_column(String(50))
     spec_servers: Mapped[list[str]] = mapped_column(JSON, default=list)
+    spec_document: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
 
     workspace: Mapped[Workspace] = relationship(back_populates="targets")
     authorizations: Mapped[list[TargetAuthorization]] = relationship(
@@ -59,6 +60,21 @@ class Target(UUIDPk, Timestamps, Base):
                                                      cascade="all, delete-orphan")
     scans: Mapped[list[Scan]] = relationship(back_populates="target",
                                              cascade="all, delete-orphan")
+
+    SCOPE_DEFAULTS: ClassVar[dict[str, Any]] = {
+        "allowed_hosts": list, "allowed_ports": list, "allowed_paths": lambda: ["/*"],
+        "denied_paths": list, "default_headers": dict, "spec_servers": list,
+        "allowed_methods": lambda: ["GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"],
+        "max_requests": lambda: 500, "max_concurrency": lambda: 4, "request_timeout": lambda: 10.0,
+        "max_duration_seconds": lambda: 900, "rate_limit_rps": lambda: 5.0,
+        "lab_mode": lambda: False, "enabled": lambda: True,
+    }
+
+    def __init__(self, **kwargs: Any) -> None:
+        # Apply defaults at construction so scope validation works before the first flush.
+        for key, factory in self.SCOPE_DEFAULTS.items():
+            kwargs.setdefault(key, factory())
+        super().__init__(**kwargs)
 
     def active_authorization(self, now: datetime) -> TargetAuthorization | None:
         for a in self.authorizations:
