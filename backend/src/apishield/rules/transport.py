@@ -6,6 +6,7 @@ import asyncio
 import socket
 import ssl
 from datetime import UTC, datetime
+from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from apishield.engine.base import BaseScanner, ScanContext
@@ -19,9 +20,9 @@ REFS = ["https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security
         owasp_ref("0xa8-security-misconfiguration/")]
 
 
-def _probe_tls(ip: str, host: str, port: int, timeout: float) -> dict[str, object]:
+def _probe_tls(ip: str, host: str, port: int, timeout: float) -> dict[str, Any]:
     """Blocking TLS handshake against the *pinned* IP, verifying the real hostname."""
-    result: dict[str, object] = {}
+    result: dict[str, Any] = {}
     ctx = ssl.create_default_context()
     try:
         with socket.create_connection((ip, port), timeout=timeout) as sock, \
@@ -49,12 +50,12 @@ def _probe_tls(ip: str, host: str, port: int, timeout: float) -> dict[str, objec
             weak.maximum_version = proto
             weak.set_ciphers("ALL:@SECLEVEL=0")
         except (ValueError, ssl.SSLError):
-            result.setdefault("weak_untestable", []).append(label)  # type: ignore[union-attr]
+            result.setdefault("weak_untestable", []).append(label)
             continue
         try:
             with socket.create_connection((ip, port), timeout=timeout) as sock, \
                     weak.wrap_socket(sock, server_hostname=host):
-                result.setdefault("weak_protocols", []).append(label)  # type: ignore[union-attr]
+                result.setdefault("weak_protocols", []).append(label)
         except (OSError, ssl.SSLError):
             pass
     return result
@@ -154,7 +155,7 @@ class TransportScanner(BaseScanner):
                 title="Deprecated TLS protocol versions accepted",
                 category=self.category, severity=Severity.MEDIUM, confidence=Confidence.CONFIRMED,
                 url=ctx.base_url, path="*",
-                description=f"The server completed handshakes using {', '.join(weak)}.",  # type: ignore[arg-type]
+                description=f"The server completed handshakes using {', '.join(weak)}.",
                 remediation="Disable TLS 1.0 and 1.1; support TLS 1.2 and 1.3 only.",
                 references=REFS, cwe="CWE-327",
                 evidence=[EvidenceDraft.note("Protocol negotiation", f"Accepted: {weak}")]))
