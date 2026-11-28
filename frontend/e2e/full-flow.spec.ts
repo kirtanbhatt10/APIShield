@@ -56,7 +56,10 @@ test("register, add target, import, authorize, scan, triage and report", async (
 
   // user contexts
   await page.getByRole("tab", { name: "Authentication" }).click();
-  for (const [name, sub, isDefault] of [["alice", "ALICE", true], ["bob", "BOB", false]] as const) {
+  for (const [name, sub, isDefault] of [
+    ["alice", "ALICE", true],
+    ["bob", "BOB", false],
+  ] as const) {
     await page.getByRole("button", { name: "Add context" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Name").fill(name);
@@ -108,7 +111,7 @@ test("register, add target, import, authorize, scan, triage and report", async (
   await page.getByRole("button", { name: "Update status" }).click();
   await expect(page.getByText(/Status changed to Confirmed/)).toBeVisible();
   await page.getByRole("button", { name: "Explain (deterministic)" }).click();
-  await expect(page.getByText("Deterministic guidance")).toBeVisible();
+  await expect(page.getByText("Deterministic guidance", { exact: true })).toBeVisible();
   await shot(page, "07-finding-detail");
 
   // report

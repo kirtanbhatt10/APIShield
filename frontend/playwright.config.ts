@@ -19,7 +19,9 @@ export default defineConfig({
     colorScheme: "dark",
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+  ],
   webServer: [
     {
       command: `cd ../backend && ${PY} -c "import uvicorn; from tests.labs.vulnerable_api import make_app; uvicorn.run(make_app(), host='127.0.0.1', port=8766, log_level='warning')"`,
