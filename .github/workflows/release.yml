@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Build dashboard into the Python package
+        run: |
+          cd frontend && npm ci && npm run build && cd ..
+          rm -rf backend/src/apishield/static && cp -r frontend/dist backend/src/apishield/static
+      - name: Build distributions
+        run: |
+          pip install build
+          python -m build backend --outdir dist
+          python -m build sdk --outdir dist
+      - name: Create GitHub release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md --verify-tag
