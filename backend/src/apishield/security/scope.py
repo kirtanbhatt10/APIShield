@@ -41,7 +41,13 @@ METADATA_ADDRESSES: frozenset[IPAddress] = frozenset(
     )
 )
 METADATA_HOSTNAMES = frozenset(
-    {"metadata.google.internal", "metadata", "metadata.azure.com", "instance-data", "instance-data.ec2.internal"}
+    {
+        "metadata.google.internal",
+        "metadata",
+        "metadata.azure.com",
+        "instance-data",
+        "instance-data.ec2.internal",
+    }
 )
 _CTRL_RE = re.compile(r"[\x00-\x20\x7f\\]")
 
