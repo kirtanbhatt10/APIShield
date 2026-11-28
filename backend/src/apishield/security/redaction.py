@@ -26,7 +26,7 @@ SENSITIVE_HEADERS = frozenset(
 )
 
 SENSITIVE_KEY_RE = re.compile(
-    r"(pass(word|wd)?|secret|token|api[_-]?key|apikey|auth|credential|private[_-]?key|"
+    r"(pass(word|wd)?|secret|token|api[_-]?key|apikey|^auth$|authorization|credential|private[_-]?key|"
     r"session|cookie|ssn|card[_-]?number|cvv|signature)",
     re.IGNORECASE,
 )
@@ -44,8 +44,8 @@ _TEXT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bask_[A-Za-z0-9_-]{20,}\b"), REDACTED),  # APIShield's own keys
     (
         re.compile(
-            r'(?i)("?(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|'
-            r'client[_-]?secret)"?\s*[:=]\s*)("[^"]*"|\'[^\']*\'|[^\s,;&}]+)'
+            r'(?i)("?[\w-]*(?:password|passwd|secret|api[_-]?key|access[_-]?token|refresh[_-]?token|'
+            r'private[_-]?key|session[_-]?id)[\w-]*"?\s*[:=]\s*)("[^"]*"|\'[^\']*\'|[^\s,;&}]+)'
         ),
         r"\1" + '"' + REDACTED + '"',
     ),
@@ -55,12 +55,38 @@ _TEXT_PATTERNS: list[tuple[re.Pattern[str], str]] = [
 def redact_text(text: str | None, max_len: int | None = None) -> str:
     if not text:
         return text or ""
-    out = text
+    out = _redact_json_text(text)
     for pattern, repl in _TEXT_PATTERNS:
         out = pattern.sub(repl, out)
     if max_len is not None and len(out) > max_len:
         out = out[:max_len] + f"... [truncated {len(out) - max_len} chars]"
     return out
+
+
+def _redact_json_text(text: str) -> str:
+    """If ``text`` is a JSON document, mask sensitive keys structurally."""
+    stripped = text.lstrip()
+    if stripped[:1] not in ("{", "["):
+        return text
+    import json
+
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return text
+    return json.dumps(_redact_keys(data), ensure_ascii=False)
+
+
+def _redact_keys(data: Any, depth: int = 0) -> Any:
+    if depth > 20:
+        return REDACTED
+    if isinstance(data, dict):
+        return {k: (REDACTED if isinstance(k, str) and SENSITIVE_KEY_RE.search(k)
+                    and v not in (None, "") else _redact_keys(v, depth + 1))
+                for k, v in data.items()}
+    if isinstance(data, list):
+        return [_redact_keys(v, depth + 1) for v in data]
+    return data
 
 
 def redact_headers(headers: Mapping[str, str] | None, extra: set[str] | None = None) -> dict[str, str]:
