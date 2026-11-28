@@ -6,6 +6,7 @@ No brute force, credential stuffing or password guessing is ever attempted.
 from __future__ import annotations
 
 from apishield.engine.base import BaseScanner, ScanContext
+from apishield.engine.http import Exchange
 from apishield.engine.models import (
     ANONYMOUS,
     AuthContext,
@@ -62,8 +63,8 @@ class AuthenticationScanner(BaseScanner):
             if not tamper_done and auth.secret and auth.secret_header:
                 tamper_done = await self._tamper_tests(ctx, ep, auth, authed)
 
-    def _missing_auth(self, ctx: ScanContext, ep: EndpointSpec, anon, authed,  # type: ignore[no-untyped-def]
-                      documented: bool) -> None:
+    def _missing_auth(self, ctx: ScanContext, ep: EndpointSpec, anon: Exchange,
+                      authed: Exchange | None, documented: bool) -> None:
         if documented:
             sev, conf = Severity.HIGH, Confidence.HIGH
             why = "The specification marks this operation as requiring authentication"
@@ -94,7 +95,7 @@ class AuthenticationScanner(BaseScanner):
             references=[REF], cwe="CWE-306", evidence=ev))
 
     async def _tamper_tests(self, ctx: ScanContext, ep: EndpointSpec, auth: AuthContext,
-                            authed) -> bool:  # type: ignore[no-untyped-def]
+                            authed: Exchange) -> bool:
         assert auth.secret is not None
         probes: list[tuple[str, str, str]] = [
             ("auth.invalid-token-accepted", "Invalid credential accepted",
