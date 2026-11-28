@@ -159,6 +159,7 @@ export function OverviewPage() {
                   <Tooltip contentStyle={tooltipStyle} />
                   {(["critical", "high", "medium", "low"] as const).map((s) => (
                     <Area
+                      isAnimationActive={false}
                       key={s}
                       type="monotone"
                       dataKey={s}
@@ -169,6 +170,7 @@ export function OverviewPage() {
                     />
                   ))}
                   <Area
+                    isAnimationActive={false}
                     type="monotone"
                     dataKey="resolved"
                     stroke="#12b886"
@@ -196,6 +198,7 @@ export function OverviewPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
+                    isAnimationActive={false}
                     data={pie}
                     dataKey="value"
                     nameKey="name"
@@ -244,7 +247,7 @@ export function OverviewPage() {
                     stroke="var(--muted-foreground)"
                   />
                   <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "var(--muted)" }} />
-                  <Bar dataKey="value" fill="var(--accent)" radius={[0, 4, 4, 0]} />
+                  <Bar isAnimationActive={false} dataKey="value" fill="var(--accent)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
