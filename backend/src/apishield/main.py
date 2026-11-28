@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -65,6 +66,10 @@ def _check_production(settings_env: str) -> None:
             log.warning("APISHIELD_ALLOW_PRIVATE_TARGETS is enabled in production")
         if problems:
             raise RuntimeError("Unsafe production configuration: " + "; ".join(problems))
+    elif not os.environ.get("APISHIELD_SECRET_KEY") and not s.encryption_key:
+        log.warning("APISHIELD_SECRET_KEY is not set: a random key is used for this process, so "
+                    "sessions and stored target credentials will not survive a restart. Copy "
+                    ".env.example to .env and set it.")
 
 
 @asynccontextmanager
