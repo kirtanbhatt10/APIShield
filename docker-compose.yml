@@ -1,0 +1,84 @@
+# APIShield: API + dashboard with PostgreSQL. Redis/worker and the vulnerable lab are opt-in profiles.
+#   docker compose up -d                        # api + db (local in-process worker)
+#   docker compose --profile redis up -d         # + Redis queue and dedicated worker
+#   docker compose --profile lab up -d           # + intentionally vulnerable lab API (isolated network)
+name: apishield
+
+x-api-env: &api-env
+  APISHIELD_ENV: production
+  APISHIELD_SECRET_KEY: ${APISHIELD_SECRET_KEY:?set APISHIELD_SECRET_KEY in .env}
+  APISHIELD_ENCRYPTION_KEY: ${APISHIELD_ENCRYPTION_KEY:?set APISHIELD_ENCRYPTION_KEY in .env}
+  APISHIELD_DATABASE_URL: postgresql+psycopg://apishield:${POSTGRES_PASSWORD:-apishield}@db:5432/apishield
+  APISHIELD_CORS_ORIGINS: ${APISHIELD_CORS_ORIGINS:-http://localhost:8000}
+  APISHIELD_ALLOW_REGISTRATION: ${APISHIELD_ALLOW_REGISTRATION:-true}
+  APISHIELD_ALLOW_PRIVATE_TARGETS: ${APISHIELD_ALLOW_PRIVATE_TARGETS:-false}
+  APISHIELD_WORKER_MODE: ${APISHIELD_WORKER_MODE:-local}
+  APISHIELD_REDIS_URL: redis://redis:6379/0
+  APISHIELD_AI_PROVIDER: ${APISHIELD_AI_PROVIDER:-none}
+  APISHIELD_AI_MODEL: ${APISHIELD_AI_MODEL:-}
+  APISHIELD_AI_BASE_URL: ${APISHIELD_AI_BASE_URL:-}
+  APISHIELD_AI_API_KEY: ${APISHIELD_AI_API_KEY:-}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: apishield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-apishield}
+      POSTGRES_DB: apishield
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apishield"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: apishield:latest
+    environment: *api-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    profiles: [redis]
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  worker:
+    image: apishield:latest
+    profiles: [redis]
+    command: ["apishield", "worker"]
+    environment:
+      <<: *api-env
+      APISHIELD_WORKER_MODE: redis
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  lab:
+    # Intentionally vulnerable API for demos/tests. Never expose it. Reachable only from `api`
+    # on the internal network (target base URL http://lab:9000, lab mode enabled).
+    profiles: [lab]
+    image: apishield:latest
+    working_dir: /lab
+    command: ["python", "-c", "import uvicorn, sys; sys.path.insert(0, '/lab'); from labs.vulnerable_api import make_app; uvicorn.run(make_app(), host='0.0.0.0', port=9000)"]
+    volumes: ["./backend/tests/labs:/lab/labs:ro"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+volumes:
+  pgdata:
