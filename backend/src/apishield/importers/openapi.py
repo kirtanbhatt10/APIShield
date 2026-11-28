@@ -221,7 +221,7 @@ def _request_body_v3(rb: dict[str, Any]) -> dict[str, Any] | None:
     media = content.get(ctype) or {}
     example = media.get("example")
     if example is None and isinstance(media.get("examples"), dict):
-        first = next(iter(media["examples"].values()), {})
+        first: Any = next(iter(media["examples"].values()), {})
         example = first.get("value") if isinstance(first, dict) else None
     schema = media.get("schema") or {}
     if example is None and isinstance(schema, dict):
