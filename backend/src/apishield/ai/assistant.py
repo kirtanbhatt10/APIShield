@@ -170,10 +170,12 @@ class AnthropicCompatible(_HTTPProvider):
     name = "anthropic"
 
     def complete(self, system: str, user: str) -> str:
+        if not self.model:
+            raise RuntimeError("APISHIELD_AI_MODEL must be set for the anthropic provider")
         base = (self.s.ai_base_url or "https://api.anthropic.com").rstrip("/")
         data = self._post(f"{base}/v1/messages",
                           {"x-api-key": self.s.ai_api_key, "anthropic-version": "2023-06-01"},
-                          {"model": self.model or "claude-haiku-5-5", "max_tokens": 700,
+                          {"model": self.model, "max_tokens": 700,
                            "system": system, "messages": [{"role": "user", "content": user}]})
         return "".join(b.get("text", "") for b in data.get("content", []))
 
