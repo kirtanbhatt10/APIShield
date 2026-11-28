@@ -51,7 +51,8 @@ def detail(db: Session, f: Finding) -> FindingDetailOut:
     emails = dict(db.execute(select(User.id, User.email).where(User.id.in_(actors))).all()) \
         if actors else {}
     out.history = [HistoryOut.model_validate(h).model_copy(
-        update={"actor_email": emails.get(h.actor_id)}) for h in f.history]
+        update={"actor_email": emails.get(h.actor_id) if h.actor_id else None})
+        for h in f.history]
     return out
 
 
