@@ -94,8 +94,8 @@ def rules(json_out: Annotated[bool, typer.Option("--json")] = False) -> None:
         return
     t = Table("ID", "Name", "Category", "OWASP 2023", "Min profile", "Intrusive")
     for r in rows:
-        t.add_row(r["id"], r["name"], r["category"], r["owasp"] or "-", r["profile"],
-                  "yes" if r["intrusive"] else "")
+        t.add_row(str(r["id"]), str(r["name"]), str(r["category"]), str(r["owasp"] or "-"),
+                  str(r["profile"]), "yes" if r["intrusive"] else "")
     out.print(t)
 
 
