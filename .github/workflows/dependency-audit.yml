@@ -1,0 +1,28 @@
+name: Dependency audit
+
+on:
+  schedule: [{ cron: "41 3 * * *" }]
+  workflow_dispatch:
+  pull_request:
+    paths: ["backend/pyproject.toml", "sdk/pyproject.toml", "frontend/package-lock.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pip-audit && pip install ./backend ./sdk
+      - run: pip-audit --strict --progress-spinner off
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm audit --audit-level=moderate
+        working-directory: frontend
