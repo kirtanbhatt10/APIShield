@@ -339,7 +339,7 @@ function AuthProfilesPanel({ target }: { target: Target }) {
     onSuccess: () => {
       toast.success("Authentication profile saved (encrypted at rest)");
       setOpen(false);
-      setF({ ...f, name: "", secret: "", username: "" });
+      setF({ ...f, name: "", secret: "", username: "", is_default: false });
       void qc.invalidateQueries({ queryKey: ["profiles", target.id] });
     },
     onError: (e: Error) => toast.error(e.message),
