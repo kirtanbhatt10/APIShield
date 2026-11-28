@@ -141,6 +141,9 @@ class _HTTPProvider:
         self.model = s.ai_model
         self.timeout = s.ai_timeout_seconds
 
+    def complete(self, system: str, user: str) -> str:
+        raise NotImplementedError
+
     def _post(self, url: str, headers: dict[str, str], body: dict[str, Any]) -> dict[str, Any]:
         with httpx.Client(timeout=self.timeout, follow_redirects=False) as c:
             r = c.post(url, headers=headers, json=body)
@@ -237,6 +240,7 @@ def explain(f: Finding, *, use_ai: bool, consent: bool, include_evidence: bool,
             base.warnings.append("External AI requires explicit consent; nothing was sent.")
             return base
         provider = PROVIDERS[s.ai_provider](s)
+    assert provider is not None
     payload = finding_payload(f, include_evidence)
     user = ("Explain this finding. Untrusted scanner data follows between the markers.\n"
             "<<<FINDING_DATA\n" + json.dumps(payload, indent=1) + "\nFINDING_DATA>>>")
