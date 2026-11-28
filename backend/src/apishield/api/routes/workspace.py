@@ -126,6 +126,11 @@ def delete_integration(integration_id: str, request: Request, p: Principal = Dep
     db.commit()
 
 
+def _settings_out(s: UserSettings) -> SettingsOut:
+    return SettingsOut(theme="light" if s.theme == "light" else "dark", ai_consent=s.ai_consent,
+                       preferences=s.preferences or {})
+
+
 def _settings(db: Session, p: Principal) -> UserSettings:
     s = db.scalar(select(UserSettings).where(UserSettings.user_id == p.user.id))
     if s is None:
@@ -139,7 +144,7 @@ def _settings(db: Session, p: Principal) -> UserSettings:
 def get_settings_me(p: Principal = Depends(viewer), db: Session = Depends(get_db)) -> SettingsOut:
     s = _settings(db, p)
     db.commit()
-    return SettingsOut(theme=s.theme, ai_consent=s.ai_consent, preferences=s.preferences or {})
+    return _settings_out(s)
 
 
 @router.patch("/settings/me", response_model=SettingsOut)
@@ -156,7 +161,7 @@ def update_settings_me(body: SettingsIn, request: Request, p: Principal = Depend
             raise HTTPException(400, "Preferences too large")
         s.preferences = body.preferences
     db.commit()
-    return SettingsOut(theme=s.theme, ai_consent=s.ai_consent, preferences=s.preferences or {})
+    return _settings_out(s)
 
 
 @router.get("/audit-logs", response_model=PageOut[AuditOut])
