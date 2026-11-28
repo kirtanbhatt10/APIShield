@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>{{ title }}</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111a2e; --line:#1f2a44; --text:#e6edf7; --muted:#93a1bd;
+          --critical:#f04438; --high:#fb6514; --medium:#eaaa08; --low:#2e90fa; --info:#98a2b3;
+          --accent:#22d3a6; }
+  @media print { :root { --bg:#fff; --panel:#fff; --line:#ccc; --text:#111; --muted:#555; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:14px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 40px 24px 80px; }
+  header { border-bottom:1px solid var(--line); padding-bottom:20px; margin-bottom:28px; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-.01em; }
+  h2 { font-size:18px; margin:36px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+  h3 { font-size:15px; margin:0; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  .grid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .stat b { display:block; font-size:22px; }
+  .sev { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:700;
+         text-transform:uppercase; letter-spacing:.04em; color:#0b1220; }
+  .sev.critical{background:var(--critical)} .sev.high{background:var(--high)}
+  .sev.medium{background:var(--medium)} .sev.low{background:var(--low)} .sev.info{background:var(--info)}
+  .finding { background:var(--panel); border:1px solid var(--line); border-radius:12px;
+             padding:18px 20px; margin:14px 0; page-break-inside: avoid; }
+  .finding .meta { margin:6px 0 10px; }
+  dl { display:grid; grid-template-columns: 160px 1fr; gap:4px 14px; margin:0; }
+  dt { color:var(--muted); }
+  pre { background:#060b16; color:#d0d8e8; border:1px solid var(--line); border-radius:8px;
+        padding:10px 12px; overflow-x:auto; font-size:12px; white-space:pre-wrap; word-break:break-word; }
+  @media print { pre { background:#f5f5f5; color:#111; } }
+  a { color:var(--accent); }
+  table { border-collapse:collapse; width:100%; }
+  td, th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; font-size:13px; }
+  .score { font-size:40px; font-weight:800; color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="muted">APIShield security assessment report</div>
+  <h1>{{ title }}</h1>
+  <div class="muted">Generated {{ r.generated_at[:19] }} UTC · {{ r.generator }} · redaction: {{ r.redaction }}</div>
+</header>
+
+<h2>Executive summary</h2>
+<p>{{ r.executive_summary }}</p>
+{% if r.security_score is not none %}
+<p><span class="score">{{ r.security_score }}</span><span class="muted"> / 100 security score (confidence-weighted; see docs/SECURITY_RULES.md)</span></p>
+{% endif %}
+<div class="grid">
+  {% for s in ["critical","high","medium","low","info"] %}
+  <div class="stat"><span class="sev {{ s }}">{{ s }}</span><b>{{ r.summary.by_severity[s] }}</b></div>
+  {% endfor %}
+  <div class="stat"><span class="muted">Total</span><b>{{ r.summary.total }}</b></div>
+</div>
+{% if r.summary.by_owasp %}
+<h3 style="margin-top:18px">OWASP API Security Top 10 (2023) mapping</h3>
+<table>{% for k, n in r.summary.by_owasp.items() %}<tr><td>{{ k }}</td><td>{{ owasp[k] }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+{% endif %}
+
+<h2>Assessment scope</h2>
+<dl>
+  <dt>Target</dt><dd>{{ r.scope.target }} — {{ r.scope.base_url }}</dd>
+  <dt>Allowed hosts</dt><dd>{{ r.scope.allowed_hosts | join(", ") }}</dd>
+  <dt>Allowed ports</dt><dd>{{ r.scope.allowed_ports | join(", ") }}</dd>
+  <dt>Allowed paths</dt><dd>{{ r.scope.allowed_paths | join(", ") }}</dd>
+  <dt>Denied paths</dt><dd>{{ r.scope.denied_paths | join(", ") or "none" }}</dd>
+  <dt>Methods</dt><dd>{{ r.scope.allowed_methods | join(", ") }}</dd>
+  {% if r.scope.authorization %}
+  <dt>Authorization</dt><dd>Granted by {{ r.scope.authorization.authorized_by }} (recorded {{ r.scope.authorization.recorded_at[:10] }}): {{ r.scope.authorization.statement }}</dd>
+  {% endif %}
+</dl>
+
+<h2>Scan configuration</h2>
+<dl>
+  <dt>Profile</dt><dd>{{ r.configuration.profile }} — {{ r.configuration.profile_description }}</dd>
+  <dt>Limits</dt><dd>{{ r.configuration.max_requests }} requests · {{ r.configuration.rate_limit_rps }} req/s · concurrency {{ r.configuration.max_concurrency }}</dd>
+  <dt>Auth contexts</dt><dd>{{ r.configuration.auth_contexts }}</dd>
+  <dt>Intrusive tests</dt><dd>{{ "confirmed by operator" if r.configuration.intrusive_confirmed else "not run" }}</dd>
+  <dt>Timestamps</dt><dd>created {{ r.scan.created_at[:19] }} · started {{ (r.scan.started_at or "-")[:19] }} · finished {{ (r.scan.finished_at or "-")[:19] }}</dd>
+  <dt>Traffic</dt><dd>{{ r.scan.requests_made }} requests · {{ r.scan.requests_blocked }} blocked by scope · {{ r.scan.endpoints_tested }} endpoints</dd>
+  <dt>Status</dt><dd>{{ r.scan.status }}</dd>
+</dl>
+
+<h2>Endpoints tested ({{ r.endpoints | length }})</h2>
+{% if r.endpoints %}<pre>{{ r.endpoints | join("\n") }}</pre>{% else %}<p class="muted">Base URL only (no endpoints imported).</p>{% endif %}
+
+{% macro finding_block(f) %}
+<section class="finding" id="f-{{ f.id }}">
+  <h3><span class="sev {{ f.severity }}">{{ f.severity }}</span> {{ f.title }}</h3>
+  <div class="meta muted">{{ f.method or "" }} {{ f.path }} · confidence {{ f.confidence }} · status {{ f.status }}{% if f.owasp %} · {{ f.owasp }} {{ f.owasp_name }}{% endif %}{% if f.cwe %} · {{ f.cwe }}{% endif %}{% if f.cvss_score is not none %} · CVSS {{ f.cvss_score }} ({{ f.cvss_vector }}){% endif %} · rule {{ f.rule_id }}</div>
+  <p>{{ f.description }}</p>
+  {% if f.impact %}<p><b>Impact.</b> {{ f.impact }}</p>{% endif %}
+  {% if f.reproduction %}<p><b>Reproduction</b></p><ol>{% for s in f.reproduction %}<li>{{ s }}</li>{% endfor %}</ol>{% endif %}
+  <p><b>Remediation.</b> {{ f.remediation }}</p>
+  {% for ev in f.evidence[:3] %}
+  <pre>{{ "# " ~ ev.label }}
+{% if ev.request_method %}{{ ev.request_method }} {{ ev.request_url }}
+{% for k, v in ev.request_headers.items() %}{{ k }}: {{ v }}
+{% endfor %}{% if ev.request_body %}
+{{ ev.request_body }}
+{% endif %}{% endif %}{% if ev.response_status is not none %}
+→ HTTP {{ ev.response_status }}{% if ev.elapsed_ms %} ({{ ev.elapsed_ms }} ms){% endif %}
+
+{% for k, v in ev.response_headers.items() %}{{ k }}: {{ v }}
+{% endfor %}{% endif %}{% if ev.response_excerpt %}
+{{ ev.response_excerpt }}{% endif %}{% if ev.observation %}
+{{ ev.observation }}{% endif %}</pre>
+  {% endfor %}
+  {% if f.references %}<p class="muted">References: {% for ref in f.references %}<a href="{{ ref }}" rel="noopener noreferrer">{{ ref }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+{% endmacro %}
+
+<h2>Findings ({{ r.findings | length }})</h2>
+{% for f in r.findings %}{{ finding_block(f) }}{% else %}<p>No findings within the tested scope and limits.</p>{% endfor %}
+
+{% if r.triaged %}
+<h2>False positives and accepted risks ({{ r.triaged | length }})</h2>
+{% for f in r.triaged %}{{ finding_block(f) }}{% endfor %}
+{% endif %}
+
+<h2>Limitations</h2>
+<ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+{% if r.warnings %}<h3>Scan warnings</h3><ul class="muted">{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+</main>
+</body>
+</html>
