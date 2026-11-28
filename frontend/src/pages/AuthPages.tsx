@@ -160,7 +160,7 @@ export function RegisterPage() {
           </Link>
         </p>
         <p className="text-muted-foreground text-center text-[11px]">
-          Password recovery is handled by your workspace administrator (no email service is configured).
+          Self-service password recovery is not available yet (no email service is configured).
         </p>
       </form>
     </Shell>
