@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--accent);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-destructive: var(--danger);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+
+  --color-sev-critical: #f04438;
+  --color-sev-high: #fb6514;
+  --color-sev-medium: #eaaa08;
+  --color-sev-low: #2e90fa;
+  --color-sev-info: #98a2b3;
+  --color-cyan: #22b8cf;
+}
+
+:root {
+  --background: #f6f8fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #eef2f7;
+  --muted-foreground: #5b677d;
+  --border: #dde3ec;
+  --secondary: #e9eef5;
+  --accent: #0e9f7e;
+  --accent-foreground: #ffffff;
+  --danger: #d92d20;
+}
+
+.dark {
+  --background: #0a1120;
+  --foreground: #e6edf7;
+  --card: #0f1a2e;
+  --muted: #142039;
+  --muted-foreground: #8b9bb8;
+  --border: #1e2b47;
+  --secondary: #17233d;
+  --accent: #22d3a6;
+  --accent-foreground: #05201a;
+  --danger: #f04438;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
