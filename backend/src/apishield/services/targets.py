@@ -89,8 +89,8 @@ def build_auth_context(profile: AuthenticationProfile) -> AuthContext:
     secret = cipher.decrypt(profile.encrypted_secret) if profile.encrypted_secret else None
     username = cipher.decrypt(profile.encrypted_username) if profile.encrypted_username else None
     kind = profile.auth_type
-    base = {"name": profile.name, "role": profile.role_label,
-            "privilege": profile.privilege_level, "auth_type": kind}
+    base: dict[str, Any] = {"name": profile.name, "role": profile.role_label,
+                            "privilege": profile.privilege_level, "auth_type": kind}
     if kind == AuthType.NONE.value or (not secret and kind != AuthType.BASIC.value):
         return AuthContext(name=profile.name, role=profile.role_label, privilege=0,
                            auth_type="none")
