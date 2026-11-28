@@ -37,6 +37,8 @@ class BolaScanner(BaseScanner):
 
     async def scan(self, ctx: ScanContext) -> None:
         users = [a for a in ctx.authenticated if a.privilege <= 1] or ctx.authenticated
+        # The owner is the context whose object identifiers the operator configured.
+        users = sorted(users, key=lambda a: not ctx.options.object_ids.get(a.name))
         if len(users) < 2:
             ctx.log("info", "BOLA checks need two authenticated user contexts; skipped")
             return
