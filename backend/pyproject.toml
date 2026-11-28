@@ -73,16 +73,17 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"
 
 [tool.ruff]
-line-length = 100
+line-length = 110
 target-version = "py312"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM"]
-ignore = ["B008", "S101", "UP046", "UP047"]
+ignore = ["B008", "S101", "UP046", "UP047", "SIM108"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S105", "S106", "S108", "S311"]
+"tests/**" = ["S105", "S106", "S108", "S311", "S104"]
+"src/apishield/migrations/**" = ["E501", "W291"]
 
 [tool.mypy]
 python_version = "3.12"
