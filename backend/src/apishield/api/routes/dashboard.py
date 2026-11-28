@@ -54,6 +54,8 @@ def summary(days: int = Query(30, ge=7, le=365), p: Principal = Depends(viewer),
         if key in trend:
             trend[key][sev] += 1
     for (resolved,) in resolved_rows:
+        if resolved is None:
+            continue
         key = resolved.date().isoformat()
         if key in trend:
             trend[key]["resolved"] += 1
