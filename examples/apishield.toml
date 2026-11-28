@@ -1,0 +1,10 @@
+# Example CLI configuration. Copy to ./apishield.toml (git-ignored) and adjust.
+[server]
+url = "http://localhost:8000"
+api_key_env = "APISHIELD_API_KEY"   # the key itself stays in the environment
+
+[scan]
+profile = "standard"
+fail_on = "high"
+rate_limit = 5
+max_requests = 500
