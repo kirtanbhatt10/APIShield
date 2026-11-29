@@ -17,7 +17,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install pip-audit && pip install ./backend ./sdk
-      - run: pip-audit --strict --progress-spinner off
+      # Audit the resolved third-party dependencies. Our own packages are not on PyPI, so
+      # auditing them under --strict fails with "Dependency not found on PyPI".
+      - name: Audit resolved dependencies
+        run: |
+          pip freeze --exclude apishield --exclude apishield-sdk --exclude pip-audit > resolved.txt
+          pip-audit --strict --progress-spinner off --no-deps --disable-pip -r resolved.txt
   node:
     runs-on: ubuntu-latest
     steps:
