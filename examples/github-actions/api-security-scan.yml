@@ -1,5 +1,5 @@
 # Example: copy into YOUR API's repository as .github/workflows/api-security-scan.yml.
-# It is not run in this repository (workflow_dispatch only) because there is no API to scan here.
+# It lives under examples/ so that it never runs in the APIShield repository itself.
 name: API Security Scan (example)
 
 on:
@@ -24,7 +24,8 @@ jobs:
         run: pip install "apishield @ git+https://github.com/kirtanbhatt10/APIShield.git#subdirectory=backend"
 
       - name: Restore baseline (optional)
-        run: test -f .apishield-baseline.json || echo '{"fingerprints": []}' > .apishield-baseline.json
+        run: |
+          test -f .apishield-baseline.json || echo '{"fingerprints": []}' > .apishield-baseline.json
 
       - name: Run API security scan
         env:
@@ -43,6 +44,6 @@ jobs:
 
       - name: Upload SARIF to code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: apishield.sarif
