@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Dependency audit workflow no longer fails on the project's own packages, which are not on PyPI.
+
+### Changed
+- CodeQL workflow uses `github/codeql-action` v4.
+
+### Added
+- Dashboard component test for editing a target's scope.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
