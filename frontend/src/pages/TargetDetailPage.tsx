@@ -47,7 +47,7 @@ const list = (s: string) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-function ScopeEditor({ target }: { target: Target }) {
+export function ScopeEditor({ target }: { target: Target }) {
   const qc = useQueryClient();
   const { can } = useAuth();
   const [v, setV] = React.useState(() => ({
