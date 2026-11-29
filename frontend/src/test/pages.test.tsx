@@ -8,6 +8,7 @@ import { FindingsPage } from "@/pages/FindingsPage";
 import { OverviewPage } from "@/pages/OverviewPage";
 import { ReportsPage } from "@/pages/ReportsPage";
 import { ScanDetailPage } from "@/pages/ScanDetailPage";
+import { ScopeEditor } from "@/pages/TargetDetailPage";
 import { NewTargetDialog, TargetsPage } from "@/pages/TargetsPage";
 import type { DashboardSummary, Finding, FindingDetail, Scan, Target } from "@/types/api";
 import { mockApi, page, renderApp, USER } from "./utils";
@@ -229,6 +230,38 @@ describe("targets", () => {
       name: "Payments API",
       base_url: "https://api.example.com",
       lab_mode: false,
+    });
+  });
+
+  it("edits a target's scope and sends the parsed values", async () => {
+    const { calls } = mockApi({
+      "GET /auth/me": USER,
+      "PATCH /targets/t1": { ...target, authorization_current: false },
+    });
+    renderApp(<ScopeEditor target={target} />);
+    const hosts = await screen.findByLabelText(/Allowed hosts/);
+    // Fields stay read-only until the current user's role is known.
+    await waitFor(() => expect(hosts).toBeEnabled());
+    await userEvent.clear(hosts);
+    await userEvent.type(hosts, "api.example.com{enter}eu.api.example.com");
+    await userEvent.type(screen.getByLabelText(/Denied paths/), "/admin/*");
+    const ports = screen.getByLabelText("Allowed ports");
+    await userEvent.clear(ports);
+    await userEvent.type(ports, "443, 8443");
+    await userEvent.click(screen.getByRole("checkbox", { name: "POST" }));
+    const maxRequests = screen.getByLabelText("Max requests");
+    await userEvent.clear(maxRequests);
+    await userEvent.type(maxRequests, "200");
+    await userEvent.click(screen.getByRole("button", { name: "Save scope" }));
+    await waitFor(() =>
+      expect(calls.some((c) => c.method === "PATCH" && c.path === "/api/v1/targets/t1")).toBe(true),
+    );
+    expect(calls.find((c) => c.method === "PATCH")!.body).toMatchObject({
+      allowed_hosts: ["api.example.com", "eu.api.example.com"],
+      allowed_ports: [443, 8443],
+      denied_paths: ["/admin/*"],
+      allowed_methods: ["GET", "POST"],
+      max_requests: 200,
     });
   });
 });
