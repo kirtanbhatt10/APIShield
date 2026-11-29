@@ -234,9 +234,10 @@ More: [docs/SCOPING_AND_SAFETY.md](docs/SCOPING_AND_SAFETY.md).
 - 17 scanners covering the OWASP API Top 10 (2023), plus injection indicators
 - OpenAPI/Swagger/Postman import, API Explorer, vulnerability lifecycle, HTML/JSON/PDF reports
 - Dashboard, CLI with SARIF and baselines, typed Python SDK, optional AI assistant with deterministic fallback
+- Docker image and Docker Compose stack, smoke-tested by the `docker` job in CI
 
 **In progress**
-- Docker Compose smoke test in CI (the job is defined in `ci.yml` but has not run yet, because the image could not be built in the development environment)
+- CodeQL code scanning: the workflow is in place, but results can only be uploaded once code scanning is enabled for the repository (it is unavailable while the repository is private without GitHub Code Security)
 
 **Planned**
 - GraphQL and gRPC targets
