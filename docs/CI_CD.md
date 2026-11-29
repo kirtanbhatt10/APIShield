@@ -4,7 +4,7 @@ The CLI's local mode needs no server, which makes it suitable for pipelines. It 
 
 ## GitHub Actions
 
-Copy [`.github/workflows/api-security-scan.example.yml`](../.github/workflows/api-security-scan.example.yml) into your API's repository, or generate a tailored version in the dashboard (**Integrations → GitHub Actions**). Both use only implemented CLI options.
+Copy [`examples/github-actions/api-security-scan.yml`](../examples/github-actions/api-security-scan.yml) into your API's repository, or generate a tailored version in the dashboard (**Integrations → GitHub Actions**). Both use only implemented CLI options.
 
 ```yaml
 name: API Security Scan

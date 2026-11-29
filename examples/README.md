@@ -6,4 +6,4 @@
 | `apishield.toml` | CLI configuration template |
 | `sdk_quickstart.py` | Minimal SDK script: create target → import → authorize → scan → print findings |
 
-The GitHub Actions example lives in `.github/workflows/api-security-scan.example.yml`.
+The GitHub Actions example lives in [`github-actions/api-security-scan.yml`](github-actions/api-security-scan.yml).
