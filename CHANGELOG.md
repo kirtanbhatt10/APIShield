@@ -8,12 +8,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 - Dependency audit workflow no longer fails on the project's own packages, which are not on PyPI.
+- GitHub Actions example was invalid YAML (baseline step); it is fixed and moved to
+  `examples/github-actions/` so it no longer fails on every push to this repository.
 
 ### Changed
-- CodeQL workflow uses `github/codeql-action` v4.
+- CodeQL workflow and the example's SARIF upload use `github/codeql-action` v4.
 
 ### Added
 - Dashboard component test for editing a target's scope.
+- Tests that the dashboard-generated workflow is valid YAML and uses only real CLI options.
 
 ## [0.1.0] - 2026-11-28
 
